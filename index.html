@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>CraveCookClick – Food • Travel • Culture</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- Tailwind CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg-warm: #f7f2ea;
+      --card-bg: #ffffff;
+      --accent-green: #9caf88;
+      --accent-terracotta: #c87054;
+      --accent-orange: #e38b48;
+      --text-main: #2b2b2b;
+      --text-muted: #7a7466;
+    }
+
+    body {
+      background-color: var(--bg-warm);
+      color: var(--text-main);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Custom fonts via CSS variables (fallback to system) */
+    .font-display {
+      font-family: "Playfair Display", "Iowan Old Style", "Bodoni MT", "Didot", serif;
+      letter-spacing: .02em;
+    }
+
+    .nav-blur {
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      background: rgba(247, 242, 234, 0.9);
+    }
+
+    .shadow-soft {
+      box-shadow: 0 18px 45px rgba(15, 23, 42, 0.08);
+    }
+
+    .card-hover {
+      transition: transform 200ms ease, box-shadow 200ms ease, background 200ms ease, opacity 200ms ease;
+    }
+
+    .card-hover:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.12);
+    }
+
+    .link-underline {
+      position: relative;
+      display: inline-block;
+      padding-bottom: 2px;
+    }
+
+    .link-underline::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 0%;
+      height: 1px;
+      background: currentColor;
+      transition: width 200ms ease;
+    }
+
+    .link-underline:hover::after {
+      width: 100%;
+    }
+
+    .hero-gradient {
+      background: radial-gradient(circle at top left, rgba(255, 255, 255, 0.55), transparent 55%),
+                  radial-gradient(circle at bottom right, rgba(233, 178, 124, 0.38), transparent 60%);
+    }
+
+    .section-pill {
+      letter-spacing: 0.16em;
+    }
+
+    .btn-outline {
+      border-radius: 9999px;
+      border-width: 1px;
+      padding: 0.5rem 1.25rem;
+      font-size: 0.85rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .btn-outline:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.16);
+    }
+
+    .image-cover {
+      background-position: center;
+      background-size: cover;
+      background-repeat: no-repeat;
+    }
+
+    /* Simple search modal */
+    .search-backdrop {
+      background: rgba(15, 23, 42, 0.35);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    @media (min-width: 1024px) {
+      .hero-layout {
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.2fr);
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Navigation -->
+  <header class="sticky top-0 z-40 border-b border-slate-200/60 nav-blur">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 sm:h-20">
+        <!-- Brand -->
+        <a href="#" class="flex items-center gap-2">
+          <div class="h-9 w-9 rounded-full border border-slate-300/70 flex items-center justify-center bg-white shadow-sm">
+            <span class="text-xs tracking-[0.18em] uppercase text-slate-700">CCC</span>
+          </div>
+          <div class="leading-tight">
+            <div class="font-display text-lg sm:text-xl tracking-tight">CraveCookClick</div>
+            <p class="text-[0.7rem] uppercase tracking-[0.2em] text-slate-500">Food • Travel • Culture</p>
+          </div>
+        </a>
+
+        <!-- Nav Links -->
+        <nav class="hidden md:flex items-center gap-8 text-[0.82rem] uppercase tracking-[0.18em] text-slate-600">
+          <a href="#" class="link-underline">Home</a>
+          <a href="#recipes" class="link-underline">Recipes</a>
+          <a href="#travel" class="link-underline">Travel</a>
+          <a href="#culture" class="link-underline">Food Culture &amp; Festivals</a>
+          <a href="#reviews" class="link-underline">Restaurant Reviews</a>
+          <a href="#about" class="link-underline">About</a>
+        </nav>
+
+        <!-- Search + Mobile Menu Icon -->
+        <div class="flex items-center gap-3">
+          <button id="openSearch" type="button" aria-label="Search" class="h-9 w-9 rounded-full border border-slate-300/80 flex items-center justify-center text-slate-600 hover:bg-white hover:shadow-sm transition">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4.5 w-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="6"></circle>
+              <line x1="16.5" y1="16.5" x2="21" y2="21"></line>
+            </svg>
+          </button>
+          <button id="mobileToggle" type="button" class="md:hidden h-9 w-9 rounded-full border border-slate-300/80 flex items-center justify-center text-slate-700 hover:bg-white hover:shadow-sm transition" aria-label="Toggle navigation">
+            <svg id="mobileIconOpen" xmlns="http://www.w3.org/2000/svg" class="h-4.5 w-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="3" y1="7" x2="21" y2="7"></line>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="17" x2="21" y2="17"></line>
+            </svg>
+            <svg id="mobileIconClose" xmlns="http://www.w3.org/2000/svg" class="h-4.5 w-4.5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Nav -->
+      <div id="mobileNav" class="md:hidden hidden border-t border-slate-200/70 pt-3 pb-5 text-[0.8rem] uppercase tracking-[0.18em] text-slate-700 space-y-2">
+        <a href="#" class="block py-1.5 link-underline">Home</a>
+        <a href="#recipes" class="block py-1.5 link-underline">Recipes</a>
+        <a href="#travel" class="block py-1.5 link-underline">Travel</a>
+        <a href="#culture" class="block py-1.5 link-underline">Food Culture &amp; Festivals</a>
+        <a href="#reviews" class="block py-1.5 link-underline">Restaurant Reviews</a>
+        <a href="#about" class="block py-1.5 link-underline">About</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <main class="flex-1">
+    <section class="py-10 sm:py-14 lg:py-16 hero-gradient">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid hero-layout gap-10 lg:gap-14 items-center">
+          <!-- Hero Text -->
+          <div>
+            <p class="section-pill text-[0.8rem] uppercase text-slate-500 mb-4 tracking-[0.27em]">A modern journal of flavor &amp; place</p>
+            <h1 class="font-display text-3xl sm:text-4xl lg:text-5xl tracking-tight text-slate-900 mb-4">
+              CraveCookClick
+            </h1>
+            <p class="text-[0.9rem] sm:text-base text-slate-700 max-w-xl leading-relaxed mb-6">
+              A warm, editorial home for recipes, travel stories, and the culture that connects them. Thoughtful food writing, slow travel guides, and quiet moments at the table.
+            </p>
+            <div class="flex flex-wrap items-center gap-3">
+              <a href="#recipes" class="inline-flex items-center justify-center rounded-full bg-slate-900 text-slate-50 text-[0.8rem] tracking-[0.18em] uppercase px-5 py-2.5 shadow-soft hover:bg-slate-800 transition">
+                Browse latest recipes
+              </a>
+              <button type="button" class="inline-flex items-center justify-center btn-outline border-slate-400/80 text-slate-800 bg-white/60 hover:bg-white transition">
+                Slow travel stories
+              </button>
+            </div>
+          </div>
+
+          <!-- Hero Image Card -->
+          <article class="relative rounded-3xl overflow-hidden shadow-soft bg-slate-900/90">
+            <div class="absolute inset-0 opacity-80 image-cover" style="background-image: url('https://images.pexels.com/photos/5710173/pexels-photo-5710173.jpeg?auto=compress&cs=tinysrgb&w=1200');"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/25 to-slate-900/0"></div>
+            <div class="relative h-full flex flex-col justify-between p-5 sm:p-7 lg:p-8 text-slate-50">
+              <div class="flex items-center justify-between mb-6 text-[0.73rem] uppercase tracking-[0.26em]">
+                <span class="inline-flex items-center gap-2">
+                  <span class="h-6 px-3 rounded-full bg-slate-950/50 border border-slate-50/15 flex items-center">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-300 mr-1"></span>
+                    <span>Featured</span>
+                  </span>
+                  <span class="hidden sm:inline text-slate-200/80">Weekend table</span>
+                </span>
+                <span class="text-slate-200/70">Seasonal cooking</span>
+              </div>
+              <div class="mt-auto">
+                <h2 class="font-display text-xl sm:text-2xl lg:text-3xl leading-snug mb-2">
+                  Slow brunch in Lisbon: saffron eggs, citrus, and tiled alleyways
+                </h2>
+                <p class="text-[0.85rem] sm:text-[0.9rem] text-slate-100/85 max-w-md leading-relaxed mb-4">
+                  A morning wander through Mercado da Ribeira, finishing with sun-washed plates, bitter coffee, and a view over the red roofs.
+                </p>
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                  <div class="flex items-center gap-3 text-[0.78rem] text-slate-100/80">
+                    <div class="flex -space-x-2">
+                      <span class="h-7 w-7 rounded-full border border-slate-900/70 image-cover" style="background-image: url('https://images.pexels.com/photos/3760852/pexels-photo-3760852.jpeg?auto=compress&cs=tinysrgb&w=200');"></span>
+                      <span class="h-7 w-7 rounded-full border border-slate-900/70 image-cover" style="background-image: url('https://images.pexels.com/photos/3265450/pexels-photo-3265450.jpeg?auto=compress&cs=tinysrgb&w=200');"></span>
+                    </div>
+                    <div class="leading-tight">
+                      <p class="uppercase tracking-[0.2em] text-[0.7rem]">By Mira • 6 min read</p>
+                      <p class="text-slate-200/70 text-[0.75rem]">Lisbon, Portugal</p>
+                    </div>
+                  </div>
+                  <a href="#" class="inline-flex items-center gap-2 text-[0.75rem] uppercase tracking-[0.2em]">
+                    <span class="border border-slate-100/40 rounded-full px-3 py-1 bg-slate-950/40 hover:bg-slate-950/70 transition">Read feature</span>
+                    <span class="hidden sm:inline-block">
+                      <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                        <polyline points="12 5 19 12 12 19"></polyline>
+                      </svg>
+                    </span>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Categories -->
+    <section class="py-10 sm:py-12 lg:py-14 border-t border-slate-200/70">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12 lg:space-y-16">
+
+        <!-- Recipes -->
+        <section id="recipes" class="space-y-6">
+          <div class="flex items-center justify-between gap-4">
+            <div>
+              <p class="section-pill text-[0.78rem] uppercase tracking-[0.28em] text-slate-500 mb-2">In the kitchen</p>
+              <h2 class="font-display text-2xl sm:text-2.5xl text-slate-900 mb-1">Recipes</h2>
+              <p class="text-[0.9rem] text-slate-700 max-w-xl">
+                Slow, seasonal recipes for everyday tables. Simple techniques, layered flavors, and a focus on shared plates.
+              </p>
+            </div>
+            <a href="#" class="hidden sm:inline-flex items-center btn-outline border-slate-400/80 text-slate-800 bg-white hover:bg-slate-50 transition">
+              View all recipes
+            </a>
+          </div>
+
+          <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 lg:gap-6">
+            <!-- Recipe Card 1 -->
+            <article class="bg-white/90 rounded-2xl overflow-hidden shadow-soft card-hover flex flex-col">
+              <div class="relative h-44 sm:h-48 image-cover" style="background-image: url('https://images.pexels.com/photos/1580466/pexels-photo-1580466.jpeg?auto=compress&cs=tinysrgb&w=1200');">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/35 via-black/5 to-black/0"></div>
+                <span class="absolute top-3 left-3 text-[0.7rem] uppercase tracking-[0.2em] bg-slate-950/40 text-slate-50 px-3 py-1 rounded-full border border-white/20">
+                  30 min • Weeknight
+                </span>
+              </div>
+              <div class="p-4 sm:p-5 flex flex-col flex-1">
+                <h3 class="font-display text-lg text-slate-900 mb-2 leading-snug">
+                  Charred tomato &amp; basil butter pasta
+                </h3>
+                <p class="text-[0.9rem] text-slate-700 mb-3 flex-1">
+                  Slow-roasted tomatoes, silky brown butter, and torn basil over al dente ribbons for a cozy evening bowl.
+                </p>
+                <div class="flex items-center justify-between text-[0.8rem] text-slate-500">
+                  <span>Serves 2–3</span>
+                  <button class="text-slate-800 link-underline">Read recipe</button>
+                </div>
+              </div>
+            </article>
+
+            <!-- Recipe Card 2 -->
+            <article class="bg-white/90 rounded-2xl overflow-hidden shadow-soft card-hover flex flex-col">
+              <div class="relative h-44 sm:h-48 image-cover" style="background-image: url('https://images.pexels.com/photos/4109992/pexels-photo-4109992.jpeg?auto=compress&cs=tinysrgb&w=1200');">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/40 via-black/5 to-black/0"></div>
+                <span class="absolute top-3 left-3 text-[0.7rem] uppercase tracking-[0.2em] bg-slate-950/40 text-slate-50 px-3 py-1 rounded-full border border-white/20">
+                  Brunch
+                </span>
+              </div>
+              <div class="p-4 sm:p-5 flex flex-col flex-1">
+                <h3 class="font-display text-lg text-slate-900 mb-2 leading-snug">
+                  Cardamom waffles with roasted stone fruit
+                </h3>
+                <p class="text-[0.9rem] text-slate-700 mb-3 flex-1">
+                  Crisp-edged waffles scented with cardamom, topped with honey-roasted apricots and whipped yogurt.
+                </p>
+                <div class="flex items-center justify-between text-[0.8rem] text-slate-500">
+                  <span>Make ahead friendly</span>
+                  <button class="text-slate-800 link-underline">Read recipe</button>
+                </div>
+              </div>
+            </article>
+
+            <!-- Recipe Card 3 -->
+            <article class="bg-white/90 rounded-2xl overflow-hidden shadow-soft card-hover flex flex-col">
+              <div class="relative h-44 sm:h-48 image-cover" style="background-image: url('https://images.pexels.com/photos/1438236/pexels-photo-1438236.jpeg?auto=compress&cs=tinysrgb&w=1200');">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/35 via-black/5 to-black/0"></div>
+                <span class="absolute top-3 left-3 text-[0.7rem] uppercase tracking-[0.2em] bg-slate-950/40 text-slate-50 px-3 py-1 rounded-full border border-white/20">
+                  One-pot
+                </span>
+              </div>
+              <div class="p-4 sm:p-5 flex flex-col flex-1">
+                <h3 class="font-display text-lg text-slate-900 mb-2 leading-snug">
+                  Lemon lentil stew with charred greens
+                </h3>
+                <p class="text-[0.9rem] text-slate-700 mb-3 flex-1">
+                  Bright, comforting stew finished with preserved lemon and smoky greens, ready in under an hour.
+                </p>
+                <div class="flex items-center justify-between text-[0.8rem] text-slate-500">
+                  <span>Vegan</span>
+                  <button class="text-slate-800 link-underline">Read recipe</button>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <div class="sm:hidden">
+            <a href="#" class="inline-flex mt-1 items-center btn-outline border-slate-400/80 text-slate-800 bg-white hover:bg-slate-50 transition">
+              View all recipes
+            </a>
+          </div>
+        </section>
+
+        <!-- Travel -->
+        <section id="travel" class="space-y-6">
+          <div class="flex items-center justify-between gap-4">
+            <div>
+              <p class="section-pill text-[0.78rem] uppercase tracking-[0.28em] text-slate-500 mb-2">On the road</p>
+              <h2 class="font-display text-2xl sm:text-2.5xl text-slate-900 mb-1">Travel</h2>
+              <p class="text-[0.9rem] text-slate-700 max-w-xl">
+                Gentle city guides, neighborhood food walks, and slow itineraries that leave room for wandering.
+              </p>
+            </div>
+            <a href="#" class="hidden sm:inline-flex items-center btn-outline border-slate-400/80 text-slate-800 bg-white hover:bg-slate-50 transition">
+              View all travel
+            </a>
+          </div>
+
+          <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 lg:gap-6">
+            <!-- Travel Card 1 -->
+            <article class="bg-white/80 rounded-2xl overflow-hidden shadow-soft card-hover flex flex-col">
+              <div class="relative h-44 sm:h-48 image-cover" style="background-image: url('https://images.pexels.com/photos/459937/pexels-photo-459937.jpeg?auto=compress&cs=tinysrgb&w=1200');">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/45 via-black/10 to-black/0"></div>
+                <span class="absolute bottom-3 left-3 text-[0.74rem] uppercase tracking-[0.2em] bg-slate-950/55 text-slate-50 px-3 py-1 rounded-full border border-white/20">
+                  Tokyo • Night markets
+                </span>
+              </div>
+              <div class="p-4 sm:p-5 flex flex-col flex-1">
+                <h3 class="font-display text-lg text-slate-900 mb-2 leading-snug">
+                  36 hours eating through Tokyo side streets
+                </h3>
+                <p class="text-[0.9rem] text-slate-700 mb-3 flex-1">
+                  From steaming ramen counters to tiny yakitori alleys, a handheld guide to after-dark Tokyo.
+                </p>
+                <div class="flex items-center justify-between text-[0.8rem] text-slate-500">
+                  <span>Guide • 9 stops</span>
+                  <button class="text-slate-800 link-underline">Open guide</button>
+                </div>
+              </div>
+            </article>
+
+            <!-- Travel Card 2 -->
+            <article class="bg-white/80 rounded-2xl overflow-hidden shadow-soft card-hover flex flex-col">
+              <div class="relative h-44 sm:h-48 image-cover" style="background-image: url('https://images.pexels.com/photos/460672/pexels-photo-460672.jpeg?auto=compress&cs=tinysrgb&w=1200');">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/45 via-black/10 to-black/0"></div>
+                <span class="absolute bottom-3 left-3 text-[0.74rem] uppercase tracking-[0.2em] bg-slate-950/55 text-slate-50 px-3 py-1 rounded-full border border-white/20">
+                  Italian coast
+                </span>
+              </div>
+              <div class="p-4 sm:p-5 flex flex-col flex-1">
+                <h3 class="font-display text-lg text-slate-900 mb-2 leading-snug">
+                  Amalfi mornings: boats, brioche, and sea salt air
+                </h3>
+                <p class="text-[0.9rem] text-slate-700 mb-3 flex-1">
+                  A slow itinerary for coastal cafes, lemon groves, and hidden swim coves between villages.
+                </p>
+                <div class="flex items-center justify-between text-[0.8rem] text-slate-500">
+                  <span>3-day itinerary</span>
+                  <button class="text-slate-800 link-underline">Read story</button>
+                </div>
+              </div>
+            </article>
+
+            <!-- Travel Card 3 -->
+            <article class="bg-white/80 rounded-2xl overflow-hidden shadow-soft card-hover flex flex-col">
+              <div class="relative h-44 sm:h-48 image-cover" style="background-image: url('https://images.pexels.com/photos/1531677/pexels-photo-1531677.jpeg?auto=compress&cs=tinysrgb&w=1200');">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/45 via-black/10 to-black/0"></div>
+                <span class="absolute bottom-3 left-3 text-[0.74rem] uppercase tracking-[0.2em] bg-slate-950/55 text-slate-50 px-3 py-1 rounded-full border border-white/20">
+                  Marrakech
+                </span>
+              </div>
+              <div class="p-4 sm:p-5 flex flex-col flex-1">
+                <h3 class="font-display text-lg text-slate-900 mb-2 leading-snug">
+                  Spice markets &amp; rooftop suppers in Marrakech
+                </h3>
+                <p class="text-[0.9rem] text-slate-700 mb-3 flex-1">
+                  Navigating color-drenched souks, mint tea rituals, and the city’s best sunset tagine.
+                </p>
+                <div class="flex items-center justify-between text-[0.8rem] text-slate-500">
+                  <span>Photo essay</span>
+                  <button class="text-slate-800 link-underline">View journal</button>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <div class="sm:hidden">
+            <a href="#" class="inline-flex mt-1 items-center btn-outline border-slate-400/80 text-slate-800 bg-white hover:bg-slate-50 transition">
+              View all travel
+            </a>
+          </div>
+        </section>
+
+        <!-- Food Culture & Festivals -->
+        <section id="culture" class="space-y-6">
+          <div class="flex items-center justify-between gap-4">
+            <div>
+              <p class="section-pill text-[0.78rem] uppercase tracking-[0.28em] text-slate-500 mb-2">Beyond the plate</p>
+              <h2 class="font-display text-2xl sm:text-2.5xl text-slate-900 mb-1">Food Culture &amp; Festivals</h2>
+              <p class="text-[0.9rem] text-slate-700 max-w-xl">
+                Stories of traditions, rituals, and gatherings where food is the language. From street festivals to family tables.
+              </p>
+            </div>
+            <a href="#" class="hidden sm:inline-flex items-center btn-outline border-slate-400/80 text-slate-800 bg-white hover:bg-slate-50 transition">
+              View all stories
+            </a>
+          </div>
+
+          <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 lg:gap-6">
+            <!-- Culture Card 1 -->
+            <article class="bg-white/90 rounded-2xl overflow-hidden shadow-soft card-hover flex flex-col">
+              <div class="relative h-44 sm:h-48 image-cover" style="background-image: url('https://images.pexels.com/photos/958545/pexels-photo-958545.jpeg?auto=compress&cs=tinysrgb&w=1200');">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/50 via-black/10 to-black/0"></div>
+                <span class="absolute top-3 left-3 text-[0.74rem] uppercase tracking-[0.2em] bg-slate-950/55 text-slate-50 px-3 py-1 rounded-full border border-white/20">
+                  Lunar new year
+                </span>
+              </div>
+              <div class="p-4 sm:p-5 flex flex-col flex-1">
+                <h3 class="font-display text-lg text-slate-900 mb-2 leading-snug">
+                  Dumplings, red envelopes, and the sound of home
+                </h3>
+                <p class="text-[0.9rem] text-slate-700 mb-3 flex-1">
+                  A multi-generational kitchen gathers to fold, fry, and tell stories around a Lunar New Year table.
+                </p>
+                <div class="flex items-center justify-between text-[0.8rem] text-slate-500">
+                  <span>Culture essay</span>
+                  <button class="text-slate-800 link-underline">Read story</button>
+                </div>
+              </div>
+            </article>
+
+            <!-- Culture Card 2 -->
+            <article class="bg-white/90 rounded-2xl overflow-hidden shadow-soft card-hover flex flex-col">
+              <div class="relative h-44 sm:h-48 image-cover" style="background-image: url('https://images.pexels.com/photos/3756523/pexels-photo-3756523.jpeg?auto=compress&cs=tinysrgb&w=1200');">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/50 via-black/10 to-black/0"></div>
+                <span class="absolute top-3 left-3 text-[0.74rem] uppercase tracking-[0.2em] bg-slate-950/55 text-slate-50 px-3 py-1 rounded-full border border-white/20">
+                  Street food
+                </span>
+              </div>
+              <div class="p-4 sm:p-5 flex flex-col flex-1">
+                <h3 class="font-display text-lg text-slate-900 mb-2 leading-snug">
+                  The night markets that keep Bangkok awake
+                </h3>
+                <p class="text-[0.9rem] text-slate-700 mb-3 flex-1">
+                  Grills, woks, and dessert carts under neon lights, and the vendors who never close their kitchens.
+                </p>
+                <div class="flex items-center justify-between text-[0.8rem] text-slate-500">
+                  <span>Photo series</span>
+                  <button class="text-slate-800 link-underline">View photos</button>
+                </div>
+              </div>
+            </article>
+
+            <!-- Culture Card 3 -->
+            <article class="bg-white/90 rounded-2xl overflow-hidden shadow-soft card-hover flex flex-col">
+              <div class="relative h-44 sm:h-48 image-cover" style="background-image: url('https://images.pexels.com/photos/6646359/pexels-photo-6646359.jpeg?auto=compress&cs=tinysrgb&w=1200');">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/50 via-black/10 to-black/0"></div>
+                <span class="absolute top-3 left-3 text-[0.74rem] uppercase tracking-[0.2em] bg-slate-950/55 text-slate-50 px-3 py-1 rounded-full border border-white/20">
+                  Harvest
+                </span>
+              </div>
+              <div class="p-4 sm:p-5 flex flex-col flex-1">
+                <h3 class="font-display text-lg text-slate-900 mb-2 leading-snug">
+                  Grape harvest suppers in the south of France
+                </h3>
+                <p class="text-[0.9rem] text-slate-700 mb-3 flex-1">
+                  Long tables between vines, shared bottles, and the quiet ritual of crushing season.
+                </p>
+                <div class="flex items-center justify-between text-[0.8rem] text-slate-500">
+                  <span>Field notes</span>
+                  <button class="text-slate-800 link-underline">Read piece</button>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <div class="sm:hidden">
+            <a href="#" class="inline-flex mt-1 items-center btn-outline border-slate-400/80 text-slate-800 bg-white hover:bg-slate-50 transition">
+              View all stories
+            </a>
+          </div>
+        </section>
+
+        <!-- Restaurant Reviews -->
+        <section id="reviews" class="space-y-6">
+          <div class="flex items-center justify-between gap-4">
+            <div>
+              <p class="section-pill text-[0.78rem] uppercase tracking-[0.28em] text-slate-500 mb-2">Out to eat</p>
+              <h2 class="font-display text-2xl sm:text-2.5xl text-slate-900 mb-1">Restaurant Reviews</h2>
+              <p class="text-[0.9rem] text-slate-700 max-w-xl">
+                Quiet corners, neighborhood gems, and destination meals worth planning a trip around.
+              </p>
+            </div>
+            <a href="#" class="hidden sm:inline-flex items-center btn-outline border-slate-400/80 text-slate-800 bg-white hover:bg-slate-50 transition">
+              View all reviews
+            </a>
+          </div>
+
+          <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 lg:gap-6">
+            <!-- Review Card 1 -->
+            <article class="bg-white/95 rounded-2xl overflow-hidden shadow-soft card-hover flex flex-col">
+              <div class="relative h-44 sm:h-48 image-cover" style="background-image: url('https://images.pexels.com/photos/262978/pexels-photo-262978.jpeg?auto=compress&cs=tinysrgb&w=1200');">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/50 via-black/10 to-black/0"></div>
+                <span class="absolute top-3 left-3 text-[0.74rem] uppercase tracking-[0.2em] bg-slate-950/55 text-slate-50 px-3 py-1 rounded-full border border-white/20">
+                  San Francisco
+                </span>
+              </div>
+              <div class="p-4 sm:p-5 flex flex-col flex-1">
+                <div class="flex items-center justify-between mb-1">
+                  <h3 class="font-display text-lg text-slate-900 leading-snug">
+                    Laurel &amp; Stone
+                  </h3>
+                  <span class="text-[0.8rem] bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full">
+                    4.6 / 5
+                  </span>
+                </div>
+                <p class="text-[0.9rem] text-slate-700 mb-3 flex-1">
+                  A produce-driven tasting menu in a sunlit corner of the Mission, where sourdough and sea salt star.
+                </p>
+                <div class="flex items-center justify-between text-[0.8rem] text-slate-500">
+                  <span>Seasonal • Tasting</span>
+                  <button class="text-slate-800 link-underline">Read review</button>
+                </div>
+              </div>
+            </article>
+
+            <!-- Review Card 2 -->
+            <article class="bg-white/95 rounded-2xl overflow-hidden shadow-soft card-hover flex flex-col">
+              <div class="relative h-44 sm:h-48 image-cover" style="background-image: url('https://images.pexels.com/photos/3731474/pexels-photo-3731474.jpeg?auto=compress&cs=tinysrgb&w=1200');">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/50 via-black/10 to-black/0"></div>
+                <span class="absolute top-3 left-3 text-[0.74rem] uppercase tracking-[0.2em] bg-slate-950/55 text-slate-50 px-3 py-1 rounded-full border border-white/20">
+                  Copenhagen
+                </span>
+              </div>
+              <div class="p-4 sm:p-5 flex flex-col flex-1">
+                <div class="flex items-center justify-between mb-1">
+                  <h3 class="font-display text-lg text-slate-900 leading-snug">
+                    Nordisk Table
+                  </h3>
+                  <span class="text-[0.8rem] bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full">
+                    4.8 / 5
+                  </span>
+                </div>
+                <p class="text-[0.9rem] text-slate-700 mb-3 flex-1">
+                  Fermented flavors, candlelit wood tables, and a menu that reads like a love letter to the sea.
+                </p>
+                <div class="flex items-center justify-between text-[0.8rem] text-slate-500">
+                  <span>New Nordic</span>
+                  <button class="text-slate-800 link-underline">Read review</button>
+                </div>
+              </div>
+            </article>
+
+            <!-- Review Card 3 -->
+            <article class="bg-white/95 rounded-2xl overflow-hidden shadow-soft card-hover flex flex-col">
+              <div class="relative h-44 sm:h-48 image-cover" style="background-image: url('https://images.pexels.com/photos/3217151/pexels-photo-3217151.jpeg?auto=compress&cs=tinysrgb&w=1200');">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/50 via-black/10 to-black/0"></div>
+                <span class="absolute top-3 left-3 text-[0.74rem] uppercase tracking-[0.2em] bg-slate-950/55 text-slate-50 px-3 py-1 rounded-full border border-white/20">
+                  Mexico City
+                </span>
+              </div>
+              <div class="p-4 sm:p-5 flex flex-col flex-1">
+                <div class="flex items-center justify-between mb-1">
+                  <h3 class="font-display text-lg text-slate-900 leading-snug">
+                    Casa Maíz
+                  </h3>
+                  <span class="text-[0.8rem] bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full">
+                    4.7 / 5
+                  </span>
+                </div>
+                <p class="text-[0.9rem] text-slate-700 mb-3 flex-1">
+                  Wood-fired tortillas, smoky mezcal, and a riot of color just off a bustling plaza.
+                </p>
+                <div class="flex items-center justify-between text-[0.8rem] text-slate-500">
+                  <span>Modern Mexican</span>
+                  <button class="text-slate-800 link-underline">Read review</button>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <div class="sm:hidden">
+            <a href="#" class="inline-flex mt-1 items-center btn-outline border-slate-400/80 text-slate-800 bg-white hover:bg-slate-50 transition">
+              View all reviews
+            </a>
+          </div>
+        </section>
+
+        <!-- About Teaser -->
+        <section id="about" class="pt-2">
+          <div class="border border-dashed border-slate-300/80 rounded-3xl bg-white/60 px-5 py-6 sm:px-7 sm:py-7 lg:px-8 lg:py-8 flex flex-col sm:flex-row gap-5 items-start sm:items-center">
+            <div class="flex-1">
+              <h3 class="font-display text-xl text-slate-900 mb-1.5">About CraveCookClick</h3>
+              <p class="text-[0.9rem] text-slate-700 max-w-2xl">
+                Part cookbook, part travel journal, part cultural archive. CraveCookClick is a quiet corner of the internet for people who collect recipes and boarding passes with the same care.
+              </p>
+            </div>
+            <a href="#" class="inline-flex items-center btn-outline border-slate-500/70 text-slate-900 bg-white hover:bg-slate-50 transition">
+              Read the story
+            </a>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200/70 bg-white/70 mt-6">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-7">
+      <div class="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
+        <div>
+          <p class="font-display text-base text-slate-900">CraveCookClick</p>
+          <p class="text-[0.8rem] text-slate-600">Food • Travel • Culture — made for slow reading.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-4 text-[0.8rem] text-slate-600">
+          <a href="#" class="link-underline">Newsletter</a>
+          <a href="#" class="link-underline">Instagram</a>
+          <a href="#" class="link-underline">Pinterest</a>
+          <span class="text-slate-400">© <span id="year"></span></span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Search Modal -->
+  <div id="searchModal" class="fixed inset-0 z-50 hidden">
+    <div class="search-backdrop absolute inset-0 flex items-start justify-center pt-24 px-4 sm:px-6">
+      <div class="max-w-xl w-full bg-white rounded-2xl shadow-soft p-4 sm:p-5 relative">
+        <button id="closeSearch" type="button" class="absolute top-3 right-3 h-8 w-8 rounded-full border border-slate-300/80 flex items-center justify-center text-slate-600 hover:bg-slate-50 transition" aria-label="Close search">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4.5 w-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+        <h2 class="font-display text-lg text-slate-900 mb-3 pr-8">Search CraveCookClick</h2>
+        <div class="flex items-center gap-3 border border-slate-300/90 rounded-xl px-3 py-2.5 bg-slate-50/60">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4.5 w-4.5 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="6"></circle>
+            <line x1="16.5" y1="16.5" x2="21" y2="21"></line>
+          </svg>
+          <input type="text" placeholder="Search recipes, cities, restaurants…" class="flex-1 bg-transparent outline-none text-[0.9rem] text-slate-800 placeholder:text-slate-400" />
+          <span class="hidden sm:inline-flex text-[0.7rem] text-slate-500 px-2 py-0.5 rounded border border-slate-300/80 bg-white/80">
+            ESC
+          </span>
+        </div>
+        <p class="mt-2 text-[0.78rem] text-slate-500">Try “Lisbon brunch”, “cardamom”, or “street food”.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Year in footer
+    document.getElementById("year").textContent = new Date().getFullYear();
+
+    // Mobile nav toggle
+    const mobileToggle = document.getElementById("mobileToggle");
+    const mobileNav = document.getElementById("mobileNav");
+    const iconOpen = document.getElementById("mobileIconOpen");
+    const iconClose = document.getElementById("mobileIconClose");
+
+    if (mobileToggle) {
+      mobileToggle.addEventListener("click", () => {
+        const isHidden = mobileNav.classList.contains("hidden");
+        mobileNav.classList.toggle("hidden", !isHidden);
+        iconOpen.classList.toggle("hidden", !isHidden);
+        iconClose.classList.toggle("hidden", isHidden);
+      });
+    }
+
+    // Simple search modal
+    const searchModal = document.getElementById("searchModal");
+    const openSearchBtn = document.getElementById("openSearch");
+    const closeSearchBtn = document.getElementById("closeSearch");
+
+    function openSearch() {
+      searchModal.classList.remove("hidden");
+      const input = searchModal.querySelector("input");
+      setTimeout(() => input && input.focus(), 50);
+    }
+    function closeSearch() {
+      searchModal.classList.add("hidden");
+    }
+
+    openSearchBtn.addEventListener("click", openSearch);
+    closeSearchBtn.addEventListener("click", closeSearch);
+
+    searchModal.addEventListener("click", (e) => {
+      if (e.target === searchModal.firstElementChild) {
+        closeSearch();
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeSearch();
+      }
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openSearch();
+      }
+    });
+  </script>
+</body>
+</html>
